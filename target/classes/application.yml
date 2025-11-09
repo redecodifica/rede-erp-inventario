@@ -1,0 +1,112 @@
+server:
+  port: 8083
+  servlet:
+    context-path: /api/inventario
+
+spring:
+  application:
+    name: inventario-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/inventario_db
+    username: corehub_user
+    password: ${DB_PASSWORD:corehub_pass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: inventario
+  
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    schemas: inventario
+
+# Seguridad JWT
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-change-in-production-min-256-bits}
+  expiration: 86400000
+
+# URLs de otros servicios
+services:
+  corehub:
+    url: ${COREHUB_URL:http://localhost:8080/api/corehub}
+  ventas:
+    url: ${VENTAS_URL:http://localhost:8082/api/ventas}
+
+# Feign Client
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 10000
+        loggerLevel: full
+
+# Swagger/OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  info:
+    title: Inventario Service API
+    description: API REST para gestión de inventario - REDE ERP Cloud
+    version: 1.0.0
+    contact:
+      name: REDE IT & WEB SOLUTIONS E.I.R.L.
+      email: redecodifica@gmail.com
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.rede.inventario: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/inventario-service.log
+    max-size: 10MB
+    max-history: 30
+
+# Configuración de CORS
+cors:
+  allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:4200}
+  allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
+  allowed-headers: "*"
+  exposed-headers: Authorization
+  allow-credentials: true
+  max-age: 3600
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
